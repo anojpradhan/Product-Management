@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UseGuards,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -72,6 +73,17 @@ export class UsersService {
     }
 
     return user;
+  }
+
+  async findUserByName(username: string) {
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { username },
+      });
+      return user;
+    } catch (error) {
+      throw new NotFoundException(`user with ${username} not found`);
+    }
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
