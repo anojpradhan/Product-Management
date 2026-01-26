@@ -7,6 +7,8 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  Req,
+  Query,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -26,8 +28,16 @@ export class ProductsController {
   }
 
   @Get()
-  findAll(@User('userId') userId: number) {
-    return this.productsService.findAll(userId);
+  async findAll(
+    @Req() req: any,
+    @Query('page') page: string,
+    @Query('limit') limit: string,
+  ) {
+    const userId = req.user.id;
+    const pageNum = parseInt(page) || 1;
+    const limitNum = parseInt(limit) || 8;
+
+    return this.productsService.findAll(userId, pageNum, limitNum);
   }
 
   @Get(':id')

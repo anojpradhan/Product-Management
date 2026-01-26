@@ -4,6 +4,7 @@ import GuestLayout from "./layouts/GuestLayout";
 import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
+import Products from "./pages/Products";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -46,6 +47,14 @@ export default function AppRouter() {
           <GuestLayout>
             <Home />
           </GuestLayout>
+        }
+      />
+      <Route
+        path="/products"
+        element={
+          <ProtectedRoute>
+            <Products />
+          </ProtectedRoute>
         }
       />
     </Routes>

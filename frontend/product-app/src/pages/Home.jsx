@@ -8,7 +8,7 @@ export default function Home() {
   const navigate = useNavigate();
 
   return (
-    <GuestLayout>
+    <div>
       <div
         style={{
           minHeight: "calc(100vh - 128px)",
@@ -46,6 +46,6 @@ export default function Home() {
           </Button>
         </Space>
       </div>
-    </GuestLayout>
+    </div>
   );
 }

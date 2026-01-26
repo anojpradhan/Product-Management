@@ -39,11 +39,26 @@ export class ProductsService {
     }
   }
 
-  async findAll(userId: number) {
+  async findAll(userId: number, page = 1, limit = 8) {
     try {
-      return await this.prisma.product.findMany({
-        where: { userId },
-      });
+      const skip = (page - 1) * limit;
+
+      const [products, totalCount] = await Promise.all([
+        this.prisma.product.findMany({
+          where: { userId },
+          skip,
+          take: limit,
+        }),
+        this.prisma.product.count({ where: { userId } }),
+      ]);
+
+      return {
+        data: products,
+        total: totalCount,
+        page,
+        limit,
+        totalPages: Math.ceil(totalCount / limit),
+      };
     } catch (error) {
       throw new InternalServerErrorException('Failed to fetch products');
     }
