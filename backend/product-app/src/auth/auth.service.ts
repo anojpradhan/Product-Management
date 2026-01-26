@@ -21,7 +21,13 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: {
-        username: loginDto.username,
+        username: loginDto.username, // we search by username
+      },
+      select: {
+        id: true,
+        name: true, // include user's real name
+        password: true, // needed to compare
+        updated_at: true,
       },
     });
 
@@ -30,29 +36,43 @@ export class AuthService {
         `User with username ${loginDto.username} not found`,
       );
     }
+
     const isPasswordValid = await bcrypt.compare(
       loginDto.password,
       user.password,
     );
-
     if (!isPasswordValid) {
-      throw new NotFoundException('Invalid credentials');
+      throw new BadRequestException('Invalid credentials');
     }
-    const accesToken = await this.jwtService.signAsync({
+
+    const token = await this.jwtService.signAsync({
       id: user.id,
       updated: user.updated_at,
     });
-    return accesToken;
+
+    return {
+      user: {
+        id: user.id,
+        name: user.name,
+      },
+      token,
+    };
   }
 
   async register(registerDto: RegisterDto) {
     const user = await this.userService.create(registerDto);
-    // token generate
-    const accesToken = await this.jwtService.signAsync({
+
+    const token = await this.jwtService.signAsync({
       id: user.id,
       updated: user.updated_at,
     });
 
-    return accesToken;
+    return {
+      user: {
+        id: user.id,
+        name: user.name,
+      },
+      token,
+    };
   }
 }
