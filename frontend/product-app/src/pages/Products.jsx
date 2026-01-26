@@ -125,7 +125,7 @@ export default function Products() {
   return (
     <AuthenticatedLayout>
       <div style={{ padding: screens.md ? "24px" : "16px" }}>
-        <Space direction="vertical" style={{ width: "100%" }} size="large">
+        <Space orientation="vertical" style={{ width: "100%" }} size="large">
           <div
             style={{
               display: "flex",
@@ -167,7 +167,7 @@ export default function Products() {
           placement="right"
           onClose={() => setDrawerVisible(false)}
           open={drawerVisible}
-          width={screens.md ? 400 : "100%"}
+          size={screens.md ? 400 : "100%"}
           closeIcon={<CloseOutlined />}
         >
           <Form

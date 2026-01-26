@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
 import Products from "./pages/Products";
+import Sales from "./pages/Sales";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -54,6 +55,14 @@ export default function AppRouter() {
         element={
           <ProtectedRoute>
             <Products />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/sales"
+        element={
+          <ProtectedRoute>
+            <Sales />
           </ProtectedRoute>
         }
       />

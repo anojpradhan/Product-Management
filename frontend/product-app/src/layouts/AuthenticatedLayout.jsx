@@ -51,7 +51,6 @@ export default function AuthenticatedLayout({ children }) {
             onClose={toggleDrawer}
             open={drawerVisible}
             closeIcon={<CloseOutlined />}
-            bodyStyle={{ padding: 0 }}
           >
             <Sidebar />
           </Drawer>
