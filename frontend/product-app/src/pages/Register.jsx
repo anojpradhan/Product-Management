@@ -124,6 +124,13 @@ export default function Register() {
               Register
             </Button>
           </Form.Item>
+
+          <div style={{ textAlign: "center", marginTop: 12 }}>
+            <Text type="secondary">
+              Already have an account?{" "}
+              <a onClick={() => navigate("/login")}>Login here</a>
+            </Text>
+          </div>
         </Form>
       </Card>
     </div>

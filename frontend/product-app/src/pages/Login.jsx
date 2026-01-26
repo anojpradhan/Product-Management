@@ -118,6 +118,13 @@ export default function Login() {
               Login
             </Button>
           </Form.Item>
+
+          <div style={{ textAlign: "center", marginTop: 12 }}>
+            <Text type="secondary">
+              Don't have an account?{" "}
+              <a onClick={() => navigate("/register")}>Register here</a>
+            </Text>
+          </div>
         </Form>
       </Card>
     </div>
