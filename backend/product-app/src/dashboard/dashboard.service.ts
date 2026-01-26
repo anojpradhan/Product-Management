@@ -1,11 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import Redis from 'ioredis';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class DashboardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject('REDIS_CLIENT') private redis: Redis,
+  ) {}
 
   async getData(userId: number) {
+    const cacheKey = `dashboard:${userId}`;
+
+    // checking cache
+    const cached = await this.redis.get(cacheKey);
+    if (cached) {
+      return JSON.parse(cached);
+    }
     const [totalProducts, totalSales, revenueResult, lowStockProducts] =
       await this.prisma.$transaction([
         // Total products
@@ -38,11 +49,16 @@ export class DashboardService {
         }),
       ]);
 
-    return {
+    const data = {
       totalProducts,
       totalSales,
       totalRevenue: revenueResult._sum.total || 0,
       lowStockProducts,
     };
+
+    // saving in redis
+    await this.redis.set(cacheKey, JSON.stringify(data), 'EX', 60);
+
+    return data;
   }
 }

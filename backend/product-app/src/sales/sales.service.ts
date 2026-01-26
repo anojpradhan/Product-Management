@@ -3,17 +3,27 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { UpdateSaleDto } from './dto/update-sale.dto';
+import Redis from 'ioredis';
 
 @Injectable()
 export class SalesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject('REDIS_CLIENT') private readonly redis: Redis,
+  ) {}
 
   // Get all products of the user (for dropdown)
   async getAllProducts(userId: number) {
+    const data = await this.prisma.product.findMany({
+      where: { userId },
+      orderBy: { name: 'asc' },
+    });
+
     return this.prisma.product.findMany({
       where: { userId },
       orderBy: { name: 'asc' },
@@ -83,6 +93,9 @@ export class SalesService {
       });
     });
 
+    // Invalidating dashboard cache
+    await this.redis.del(`dashboard:${userId}`);
+
     return sale;
   }
 
@@ -129,11 +142,11 @@ export class SalesService {
     if (!sale) throw new NotFoundException('Sale not found');
     if (sale.userId !== userId) throw new ForbiddenException('Access denied');
 
-    return this.prisma.$transaction(async (prisma) => {
+    const updatedSale = await this.prisma.$transaction(async (prisma) => {
       let total = sale.total;
 
       if (dto.items && dto.items.length > 0) {
-        // Restore old stock first
+        // Restore old stock
         for (const oldItem of sale.items) {
           await prisma.product.update({
             where: { id: oldItem.productId },
@@ -145,12 +158,12 @@ export class SalesService {
         const products = await prisma.product.findMany({
           where: { id: { in: productIds }, userId },
         });
+
         if (products.length !== productIds.length)
           throw new ForbiddenException(
             'One or more products do not belong to you',
           );
 
-        // Check stock availability
         for (const item of dto.items) {
           const product = products.find((p) => p.id === item.productId);
           if (!product)
@@ -163,19 +176,17 @@ export class SalesService {
             );
         }
 
-        // Delete old sale items
         await prisma.saleItem.deleteMany({ where: { saleId } });
 
-        // Create new sale items
         const itemsData = dto.items.map((item) => ({
           saleId,
           productId: item.productId,
           quantity: item.quantity,
           price: item.price,
         }));
+
         await prisma.saleItem.createMany({ data: itemsData });
 
-        // Update stock
         for (const item of dto.items) {
           await prisma.product.update({
             where: { id: item.productId },
@@ -183,7 +194,6 @@ export class SalesService {
           });
         }
 
-        // Recalculate total
         total = itemsData.reduce(
           (acc, item) => acc + item.price * item.quantity,
           0,
@@ -197,6 +207,11 @@ export class SalesService {
         include: { items: { include: { product: true } } },
       });
     });
+
+    // ✅ invalidate AFTER transaction
+    await this.redis.del(`dashboard:${userId}`);
+
+    return updatedSale;
   }
 
   // Delete sale
@@ -219,6 +234,8 @@ export class SalesService {
 
       await prisma.saleItem.deleteMany({ where: { saleId } });
       await prisma.sale.delete({ where: { id: saleId } });
+
+      await this.redis.del(`dashboard:${userId}`);
 
       return { message: 'Sale deleted successfully' };
     });

@@ -43,6 +43,10 @@ export class ProductsService {
     try {
       const skip = (page - 1) * limit;
 
+      const data2 = await this.prisma.product.findMany({
+        where: { userId },
+      });
+
       const [products, totalCount] = await Promise.all([
         this.prisma.product.findMany({
           where: { userId },

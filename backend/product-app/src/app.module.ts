@@ -7,9 +7,18 @@ import { AuthModule } from './auth/auth.module';
 import { ProductsModule } from './products/products.module';
 import { SalesModule } from './sales/sales.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, AuthModule, ProductsModule, SalesModule, DashboardModule],
+  imports: [
+    PrismaModule,
+    UsersModule,
+    AuthModule,
+    ProductsModule,
+    SalesModule,
+    DashboardModule,
+    RedisModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

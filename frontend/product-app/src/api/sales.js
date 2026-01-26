@@ -8,6 +8,7 @@ export async function getSales(page = 1, limit = 8) {
   );
 
   const data = await res.json(); // parse response
+
   if (!res.ok) throw new Error(data.message || "Failed to fetch sales");
 
   return data;
@@ -67,6 +68,8 @@ export async function getProducts() {
   });
 
   const data = await res.json();
+  console.log(data);
+
   if (!res.ok) throw new Error(data.message || "Failed to fetch products");
 
   return data;

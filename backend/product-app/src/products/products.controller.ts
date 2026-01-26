@@ -32,8 +32,8 @@ export class ProductsController {
     @Req() req: any,
     @Query('page') page: string,
     @Query('limit') limit: string,
+    @User('userId') userId: number,
   ) {
-    const userId = req.user.id;
     const pageNum = parseInt(page) || 1;
     const limitNum = parseInt(limit) || 8;
 
